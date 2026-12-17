@@ -1,0 +1,20 @@
+name: Build installer
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  installer:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run installer
+      - run: gh release create ${{ github.ref_name }} (Get-Item release/*.exe).FullName --title "Vizavi ${{ github.ref_name }}" --notes "Установщик для Windows"
+        env:
+          GH_TOKEN: ${{ github.token }}
